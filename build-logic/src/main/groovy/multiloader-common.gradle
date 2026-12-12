@@ -17,6 +17,11 @@ java {
     withJavadocJar()
 }
 
+tasks.withType(Javadoc).configureEach {
+    failOnError false
+    options.addStringOption('Xdoclint:-missing', '-quiet')
+}
+
 repositories {
     mavenCentral()
     // https://docs.gradle.org/current/userguide/declaring_repositories.html#declaring_content_exclusively_found_in_one_repository
@@ -70,46 +75,50 @@ jar {
                 'Implementation-Version': project.jar.archiveVersion,
                 'Implementation-Vendor' : mod_author,
                 'Built-On-Minecraft'    : libs.minecraft.get().version,
-                'MixinConfigs'          : "${mod_id}.mixins.json",
+                'MixinConfigs'          : "${mod_id}.mixins.json,${mod_id}.${project.name}.mixins.json",
         ])
     }
 }
 
 processResources {
     def expandProps = [
-            "version"                      : version,
-            "mod_version"                  : mod_version,
-            "mc_version"                   : mc_version,
-            "group"                        : project.group, //Else we target the task's group.
-            "minecraft_version"            : libs.minecraft.get().version.replace('-pre', '-beta.'),
-            "minecraft_version_range"      : minecraft_version_range,
-            "forge_version"                : libs.forge.get().version,
-            "fabric_api_version"           : libs.fabricApi.get().version,
-            "fabric_loader_version"        : libs.fabricLoader.get().version,
-            "neoforge_loader_version_range": neoforge_loader_version_range,
-            "mod_name"                     : mod_name,
-            "mod_main"                     : mod_name.split(/\s+/).collect { word -> word.capitalize() }.join(""),
-            "logo"                         : logo,
-            "mod_author"                   : mod_author,
-            "mod_id"                       : mod_id,
-            "license"                      : license,
-            "description"                  : project.description,
-            "neoforge_version"             : libs.neoForge.get().version,
-            "credits"                      : credits,
-            "balm_version"                 : balm_version,
-            "java_version"                 : java_version,
-            "homepage"                     : homepage,
-            "issues"                       : issues,
-            "sources"                      : sources,
-            "balm_version"                 : libs.versions.balm.get().split('\\+')[0],
+            "version": version,
+            "group": project.group, //Else we target the task's group.
+            "minecraft_version": libs.minecraft.get().version.replace('-pre', '-beta.'),
+            "forge_version": libs.forge.get().version,
+            "fabric_api_version": libs.fabricApi.get().version,
+            "fabric_loader_version": libs.fabricLoader.get().version,
+            "mod_name": mod_name,
+            "mod_main": mod_name.split(/\s+/).collect { word -> word.capitalize() }.join(""),
+            'mod_version': mod_version,
+            "mod_author": mod_author,
+            'mc_version' : mc_version,
+            'logo' : logo,
+            'supported_mc_versions': supported_mc_versions,
+            'minecraft_version_range' : minecraft_version_range,
+            'neoforge_loader_version_range': neoforge_loader_version_range,
+            "mod_id": mod_id,
+            "license": license,
+            "description": project.description,
+            "neoforge_version": libs.neoForge.get().version,
+            "credits": credits,
+            "java_version": java_version,
+            "homepage": homepage,
+            "issues": issues,
+            "sources": sources,
+            "balm_version": libs.versions.balm.get().split('\\+')[0],
     ]
 
     def jsonExpandProps = expandProps.collectEntries {
         key, value -> [(key): value instanceof String ? value.replace("\n", "\\\\n") : value]
     }
 
-    filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml', '*.mixins.json']) {
+    filesMatching(['META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
         expand expandProps
+    }
+
+    filesMatching(['pack.mcmeta', 'fabric.mod.json', '*.mixins.json']) {
+        expand jsonExpandProps
     }
 
     inputs.properties(expandProps)

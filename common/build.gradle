@@ -1,6 +1,15 @@
 plugins {
     id 'multiloader-common'
-    alias libs.plugins.fabricLoom
+    alias libs.plugins.modDevGradle
+}
+
+neoForge {
+    neoFormVersion = libs.neoForm.get().version
+    // Automatically enable AccessTransformers if the file exists
+    def at = file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
 }
 
 apply from: rootProject.file('repositories.gradle')

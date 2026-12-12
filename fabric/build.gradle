@@ -1,5 +1,4 @@
 import net.darkhax.curseforgegradle.TaskPublishCurseForge
-import net.fabricmc.loom.task.RemapJarTask
 
 plugins {
     id 'multiloader-loader'
@@ -11,10 +10,6 @@ plugins {
 
 apply from: rootProject.file('repositories.gradle')
 apply from: 'dependencies.gradle'
-
-tasks.named('remapJar', RemapJarTask) {
-    archiveFileName.set("${mod_id}-${mod_version}_${project.name}-mc${libs.minecraft.get().version}.jar")
-}
 
 loom {
     def aw = project(":common").file("src/main/resources/${mod_id}.accesswidener")
@@ -52,6 +47,10 @@ loom {
     }
 }
 
+tasks.named('remapJar') {
+    archiveFileName.set("${mod_id}-${mod_version}_${project.name}-mc${libs.minecraft.get().version}.jar")
+}
+
 tasks.register('curseforge', TaskPublishCurseForge) {
     dependsOn('build')
     description = 'Publishes the Fabric build to CurseForge.'
@@ -71,7 +70,7 @@ tasks.register('curseforge', TaskPublishCurseForge) {
         mainFile.addRequirement("balm")
         mainFile.addRequirement("yacl")
         mainFile.addGameVersion(libs.minecraft.get().version)
-        mainFile.releaseType = "beta"
+        mainFile.releaseType = "release"
         project.findProperty("curseforge_environments")?.split(",")?.toList()?.each { mainFile.addEnvironment(it) }
         mainFile.addEnvironment("Client")
         mainFile.addEnvironment("Server")
@@ -97,7 +96,6 @@ modrinth {
         required.project "balm"
         required.project "yacl"
     }
-    versionType = "beta"
 }
 
 evaluationDependsOn(":neoforge")

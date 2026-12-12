@@ -5,6 +5,7 @@ plugins {
     alias libs.plugins.modDevGradle
     alias libs.plugins.curseForgeGradle
     alias libs.plugins.modrinthMinotaur
+    alias libs.plugins.githubRelease
 }
 
 apply from: rootProject.file('repositories.gradle')
@@ -23,7 +24,7 @@ neoForge {
     runs {
         configureEach {
             systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
-            ideName = "NeoForge ${it.name.capitalize()} (${project.path})"
+            ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
         }
 
         client {
@@ -60,9 +61,8 @@ tasks.register('curseforge', TaskPublishCurseForge) {
         mainFile.displayName = "[${mc_version.substring(2)}] $mod_name ${mod_version}"
         mainFile.changelog = rootProject.file("${changelog_file}").text
         mainFile.addRequirement("balm")
-        mainFile.addRequirement("yacl")
         mainFile.addGameVersion(libs.minecraft.get().version)
-        mainFile.releaseType = "beta"
+        mainFile.releaseType = "release"
         project.findProperty("curseforge_environments")?.split(",")?.toList()?.each { mainFile.addEnvironment(it) }
         mainFile.addModLoader("NeoForge")
         mainFile.addEnvironment("Client")
@@ -87,9 +87,7 @@ modrinth {
     loaders = ['neoforge']
     dependencies {
         required.project "balm"
-        required.project "yacl"
     }
-    versionType = "beta"
 }
 
 def neoForgeSnapshotUrl = findProperty("neoforge_snapshot_url")
