@@ -19,7 +19,7 @@ dependencies {
     }
     implementation(libs.kumaCommon)
 
-    compileOnly ("dev.isxander:yet-another-config-lib:${project.yacl_version}-forge") {
+    compileOnly ("dev.isxander:yet-another-config-lib:${project.yacl_version}-neoforge") {
         transitive = false
     }
 }

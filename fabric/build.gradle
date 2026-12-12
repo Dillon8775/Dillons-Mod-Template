@@ -100,13 +100,13 @@ modrinth {
     versionType = "beta"
 }
 
-evaluationDependsOn(":forge")
+evaluationDependsOn(":neoforge")
 
 githubRelease {
     token = project.findProperty("github.token") ?: System.getenv("GITHUB_TOKEN") ?: "none"
 
     owner = "Dillon8775"
-    repo = "Quality-of-Queso"
+    repo = "Dillons-Mod-Template"
 
     tagName = "${mod_version}-${mc_version}"
     releaseName = "${mod_name} ${mod_version}"
@@ -122,7 +122,7 @@ githubRelease {
 
     releaseAssets.from(
             tasks.named("jar"),
-            project(":forge").tasks.named("jar", Jar).flatMap { it.archiveFile },
+            project(":neoforge").tasks.named("jar", Jar).flatMap { it.archiveFile },
             tasks.named("sourcesJar"),
             tasks.named("javadocJar")
     )
@@ -131,6 +131,6 @@ githubRelease {
 tasks.named("githubRelease") {
     dependsOn(
             ":fabric:build",
-            ":forge:build"
+            ":neoforge:build"
     )
 }

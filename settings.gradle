@@ -47,4 +47,4 @@ rootProject.name = 'Example Mod'
 includeBuild('build-logic')
 include('common')
 include('fabric')
-include('forge')
+include('neoforge')
