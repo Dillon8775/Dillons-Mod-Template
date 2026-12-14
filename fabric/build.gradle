@@ -27,7 +27,6 @@ loom {
             runDir('runs/client')
 
             property("devauth.enabled", "${devauth_enabled}")
-            vmArg("-XX:+AllowEnhancedClassRedefinition")
         }
         server {
             server()
