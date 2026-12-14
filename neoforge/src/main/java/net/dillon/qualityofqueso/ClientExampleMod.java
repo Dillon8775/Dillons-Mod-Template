@@ -19,7 +19,7 @@ public class ClientExampleMod {
 //                (mc, parent) -> null
 //        );
 
-        final var context = new NeoForgeLoadContext(modEventBus);
+        final var context = new NeoForgeLoadContext(container, modEventBus);
     }
 
     private void clientSetup(final FMLClientSetupEvent event) {

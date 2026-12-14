@@ -2,7 +2,7 @@ import net.darkhax.curseforgegradle.TaskPublishCurseForge
 
 plugins {
     id 'multiloader-loader'
-    alias libs.plugins.fabricLoom
+    id 'net.fabricmc.fabric-loom'
     alias libs.plugins.curseForgeGradle
     alias libs.plugins.modrinthMinotaur
     alias libs.plugins.githubRelease
@@ -12,43 +12,46 @@ apply from: rootProject.file('repositories.gradle')
 apply from: 'dependencies.gradle'
 
 loom {
-    def aw = project(":common").file("src/main/resources/${mod_id}.accesswidener")
+    def aw = project(':common').file("src/main/resources/${mod_id}.accessWidener")
     if (aw.exists()) {
         accessWidenerPath.set(aw)
     }
-
     mixin {
         defaultRefmapName.set("${mod_id}.refmap.json")
     }
-
     runs {
         client {
             client()
-            setConfigName("fabric Client")
+            setConfigName('Fabric Client')
             ideConfigGenerated(true)
-            runDir("runs/client")
+            runDir('runs/client')
         }
         server {
             server()
-            setConfigName("fabric Server")
+            setConfigName('Fabric Server')
             ideConfigGenerated(true)
-            runDir("runs/server")
-        }
-        data {
-            inherit client
-            setConfigName("fabric Data")
-            ideConfigGenerated(true)
-            runDir("build/datagen")
-
-            vmArg "-Dfabric-api.datagen"
-            vmArg "-Dfabric-api.datagen.output-dir=${project(":common").file("src/generated/resources")}"
-            vmArg "-Dfabric-api.datagen.modid=${mod_id}"
+            runDir('runs/server')
         }
     }
 }
 
-tasks.named('remapJar') {
-    archiveFileName.set("${mod_id}-${mod_version}_${project.name}-mc${libs.minecraft.get().version}.jar")
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
+    configurations.named("$variant") {
+        attributes {
+            attribute(loaderAttribute, 'fabric')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant ->
+        configurations.named("$variant") {
+            attributes {
+                attribute(loaderAttribute, 'fabric')
+            }
+        }
+    }
 }
 
 tasks.register('curseforge', TaskPublishCurseForge) {
@@ -63,17 +66,20 @@ tasks.register('curseforge', TaskPublishCurseForge) {
         projectId != null
     }
     if (projectId) {
-        def mainFile = upload(findProperty("curseforge_project_id"), remapJar.archiveFile.get().asFile)
+        def mainFile = upload(findProperty("curseforge_project_id"), tasks.named("jar", Jar).get().archiveFile.get().asFile)
         mainFile.displayName = "[${mc_version.substring(2)}] $mod_name ${mod_version}"
         mainFile.changelog = rootProject.file("${changelog_file}").text
         mainFile.addRequirement("fabric-api")
         mainFile.addRequirement("balm")
         mainFile.addRequirement("yacl")
-        mainFile.addGameVersion(libs.minecraft.get().version)
+        def supportedVersions = supported_mc_versions
+                .split(",")
+                .collect { it.trim() }
+        supportedVersions.each { v ->
+            mainFile.addGameVersion(v)
+        }
         mainFile.releaseType = "release"
         project.findProperty("curseforge_environments")?.split(",")?.toList()?.each { mainFile.addEnvironment(it) }
-        mainFile.addEnvironment("Client")
-        mainFile.addEnvironment("Server")
     }
 }
 
@@ -82,14 +88,17 @@ modrinth {
     projectId = findProperty("modrinth_project_id")
 
     versionNumber = project.mod_version.toString()
-    versionName = "[mc${libs.minecraft.get().version}] ${mod_name} ${project.mod_version}"
+    versionName = "[mc${minecraft_version}] ${mod_name} ${project.mod_version}"
 
-    uploadFile = remapJar
+    uploadFile = tasks.named("jar")
     def changelogFile = rootProject.file("${changelog_file}")
     if (changelogFile.exists()) {
         changelog = changelogFile.text
     }
-    gameVersions = [libs.minecraft.get().version]
+    def supportedVersions = supported_mc_versions
+            .split(",")
+            .collect { it.trim() }
+    gameVersions = supportedVersions
     loaders = ['fabric']
     dependencies {
         required.project "fabric-api"

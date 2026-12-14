@@ -4,11 +4,11 @@ plugins {
 }
 
 base {
-    archivesName = "${mod_id}-${project.name}-${libs.minecraft.get().version}"
+    archivesName = "${mod_id}-${project.name}-${minecraft_version}"
 }
 
 tasks.named('jar', Jar) {
-    archiveFileName.set("${mod_id}-${mod_version}_${project.name}-mc${libs.minecraft.get().version}.jar")
+    archiveFileName.set("${mod_id}-${mod_version}_${project.name}-mc${minecraft_version}.jar")
 }
 
 java {
@@ -74,7 +74,7 @@ jar {
                 'Implementation-Title'  : project.name,
                 'Implementation-Version': project.jar.archiveVersion,
                 'Implementation-Vendor' : mod_author,
-                'Built-On-Minecraft'    : libs.minecraft.get().version,
+                'Built-On-Minecraft'    : minecraft_version,
                 'MixinConfigs'          : "${mod_id}.mixins.json,${mod_id}.${project.name}.mixins.json",
         ])
     }
@@ -84,10 +84,9 @@ processResources {
     def expandProps = [
             "version": version,
             "group": project.group, //Else we target the task's group.
-            "minecraft_version": libs.minecraft.get().version.replace('-pre', '-beta.'),
-            "forge_version": libs.forge.get().version,
-            "fabric_api_version": libs.fabricApi.get().version,
-            "fabric_loader_version": libs.fabricLoader.get().version,
+            "minecraft_version": minecraft_version.replace('-pre', '-beta.'),
+            "fabric_api_version": fabric_version,
+            "fabric_loader_version": fabric_loader_version,
             "mod_name": mod_name,
             "mod_main": mod_name.split(/\s+/).collect { word -> word.capitalize() }.join(""),
             'mod_version': mod_version,
@@ -100,13 +99,13 @@ processResources {
             "mod_id": mod_id,
             "license": license,
             "description": project.description,
-            "neoforge_version": libs.neoForge.get().version,
+            "neoforge_version": neoforge_version,
             "credits": credits,
             "java_version": java_version,
             "homepage": homepage,
             "issues": issues,
             "sources": sources,
-            "balm_version": libs.versions.balm.get().split('\\+')[0],
+            "balm_version": balm_version.split('\\+')[0],
     ]
 
     def jsonExpandProps = expandProps.collectEntries {

@@ -11,6 +11,6 @@ import net.neoforged.fml.common.Mod;
 public class ServerExampleMod {
 
     public ServerExampleMod(ModContainer container, IEventBus modEventBus) {
-        final var context = new NeoForgeLoadContext(modEventBus);
+        final var context = new NeoForgeLoadContext(container, modEventBus);
     }
 }
