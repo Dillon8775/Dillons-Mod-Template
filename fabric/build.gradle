@@ -25,9 +25,6 @@ loom {
             setConfigName('Fabric Client')
             ideConfigGenerated(true)
             runDir('runs/client')
-
-            property("devauth.enabled", "${devauth_enabled}")
-            vmArg("-XX:+AllowEnhancedClassRedefinition")
         }
         server {
             server()
