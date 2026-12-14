@@ -109,6 +109,7 @@ modrinth {
         required.project "fabric-api"
         required.project "balm"
         required.project "yacl"
+        required.project "dillon-lib"
     }
 }
 
