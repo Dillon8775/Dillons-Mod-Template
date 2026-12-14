@@ -25,6 +25,9 @@ loom {
             setConfigName('Fabric Client')
             ideConfigGenerated(true)
             runDir('runs/client')
+
+            property("devauth.enabled", "${devauth_enabled}")
+            vmArg("-XX:+AllowEnhancedClassRedefinition")
         }
         server {
             server()
@@ -72,6 +75,7 @@ tasks.register('curseforge', TaskPublishCurseForge) {
         mainFile.addRequirement("fabric-api")
         mainFile.addRequirement("balm")
         mainFile.addRequirement("yacl")
+        mainFile.addRequirement("dillonlib")
         def supportedVersions = supported_mc_versions
                 .split(",")
                 .collect { it.trim() }
@@ -80,6 +84,8 @@ tasks.register('curseforge', TaskPublishCurseForge) {
         }
         mainFile.releaseType = "release"
         project.findProperty("curseforge_environments")?.split(",")?.toList()?.each { mainFile.addEnvironment(it) }
+        mainFile.addEnvironment("Client")
+        mainFile.addEnvironment("Server")
     }
 }
 

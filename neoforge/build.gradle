@@ -12,7 +12,12 @@ apply from: rootProject.file('repositories.gradle')
 apply from: 'dependencies.gradle'
 
 neoForge {
-    version = neoforge_version
+    enable {
+        version = neoforge_version
+        // NeoForge 26.2.0.95's patched sources fail to recompile (HolderSet$1.contents() override error).
+        // Use the prebuilt binaries instead. Remove this once a fixed NeoForge build is out.
+        disableRecompilation = true
+    }
     // Automatically enable neoforge AccessTransformers if the file exists
     def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {
@@ -25,6 +30,8 @@ neoForge {
         }
         client {
             client()
+
+            jvmArguments.add("-XX:+AllowEnhancedClassRedefinition")
         }
         data {
             clientData()
@@ -63,6 +70,7 @@ tasks.register('curseforge', TaskPublishCurseForge) {
         mainFile.changelog = rootProject.file("${changelog_file}").text
         mainFile.addRequirement("balm")
         mainFile.addRequirement("yacl")
+        mainFile.addRequirement("dillonlib")
         def supportedVersions = supported_mc_versions
                 .split(",")
                 .collect { it.trim() }
@@ -72,6 +80,8 @@ tasks.register('curseforge', TaskPublishCurseForge) {
         mainFile.releaseType = "release"
         project.findProperty("curseforge_environments")?.split(",")?.toList()?.each { mainFile.addEnvironment(it) }
         mainFile.addModLoader("NeoForge")
+        mainFile.addEnvironment("Client")
+        mainFile.addEnvironment("Server")
     }
 }
 
@@ -96,6 +106,7 @@ modrinth {
     dependencies {
         required.project "balm"
         required.project "yacl"
+        required.project "dillon-lib"
     }
 }
 

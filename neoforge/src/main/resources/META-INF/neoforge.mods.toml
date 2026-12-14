@@ -32,6 +32,13 @@ ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${ mod_id }]]
+modId = "dillonlib"
+mandatory = true
+versionRange = "[${dillonlib_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${ mod_id }]]
 modId = "balm"
 mandatory = true
 versionRange = "[${balm_version},)"

@@ -38,6 +38,7 @@
     "minecraft": "${minecraft_version_range}",
     "java": ">=${java_version}",
     "fabric-api": "*",
-    "balm-fabric": ">=${balm_version}"
+    "balm-fabric": ">=${balm_version}",
+    "dillonlib": ">=${dillonlib_version}"
   }
 }
