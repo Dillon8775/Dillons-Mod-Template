@@ -14,8 +14,15 @@ credits = "${credits}" #optional
 authors = "${mod_author}" #optional
 description = '''${description}''' #mandatory (Supports multiline text)
 
+# Mixins
 [[mixins]]
 config = "${mod_id}.mixins.json"
+[[mixins]]
+config = "${mod_id}.client.mixins.json"
+[[mixins]]
+config = "${mod_id}.neoforge.mixins.json"
+[[mixins]]
+config = "${mod_id}.neoforge.client.mixins.json"
 
 [[dependencies.${ mod_id }]] #optional
 modId = "neoforge" #mandatory
