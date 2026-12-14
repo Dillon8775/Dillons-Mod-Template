@@ -26,8 +26,8 @@ loom {
             ideConfigGenerated(true)
             runDir('runs/client')
 
-            property("devauth.enabled", "${devauth_enabled}")
-            vmArg("-XX:+AllowEnhancedClassRedefinition")
+            jvmArguments.add("-Ddevauth.enabled=" + "${devauth_enabled}")
+            jvmArguments.add("-XX:+AllowEnhancedClassRedefinition")
         }
         server {
             server()
